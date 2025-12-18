@@ -1,0 +1,186 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Catálogo de Códigos de Error - Estándar Microservicios",
+  "description": "Códigos de error estandarizados para todas las APIs REST",
+  "version": "1.0.0",
+  "errorCodes": [
+    {
+      "code": "VALIDATION_ERROR",
+      "httpStatus": 400,
+      "category": "Client Error",
+      "description": "El request contiene datos inválidos o campos requeridos faltantes",
+      "possibleCauses": [
+        "Campo requerido vacío o nulo",
+        "Formato de dato incorrecto",
+        "Valor fuera de rango permitido",
+        "Tipo de dato incorrecto"
+      ],
+      "recommendedAction": "Revisar el payload del request según la especificación OpenAPI"
+    },
+    {
+      "code": "AUTHENTICATION_FAILED",
+      "httpStatus": 401,
+      "category": "Authentication",
+      "description": "Las credenciales proporcionadas son inválidas",
+      "possibleCauses": [
+        "Usuario no existe",
+        "Contraseña incorrecta",
+        "Cuenta deshabilitada o bloqueada"
+      ],
+      "recommendedAction": "Verificar credenciales e intentar nuevamente"
+    },
+    {
+      "code": "TOKEN_INVALID",
+      "httpStatus": 401,
+      "category": "Authentication",
+      "description": "El token proporcionado es inválido o está malformado",
+      "possibleCauses": [
+        "Token corrupto o modificado",
+        "Firma inválida",
+        "Token de otro sistema o ambiente"
+      ],
+      "recommendedAction": "Solicitar nuevo token mediante login"
+    },
+    {
+      "code": "TOKEN_EXPIRED",
+      "httpStatus": 401,
+      "category": "Authentication",
+      "description": "El token ha expirado y ya no es válido",
+      "possibleCauses": [
+        "Tiempo de vida del access token excedido"
+      ],
+      "recommendedAction": "Usar refresh token para obtener nuevos tokens, o re-autenticar"
+    },
+    {
+      "code": "FORBIDDEN",
+      "httpStatus": 403,
+      "category": "Authorization",
+      "description": "El usuario no tiene permisos para acceder al recurso",
+      "possibleCauses": [
+        "Rol insuficiente",
+        "Recurso pertenece a otro usuario",
+        "Acción no permitida para el rol actual"
+      ],
+      "recommendedAction": "Verificar permisos del usuario o contactar administrador"
+    },
+    {
+      "code": "NOT_FOUND",
+      "httpStatus": 404,
+      "category": "Client Error",
+      "description": "El recurso solicitado no existe",
+      "possibleCauses": [
+        "ID incorrecto",
+        "Recurso fue eliminado",
+        "Ruta incorrecta"
+      ],
+      "recommendedAction": "Verificar el ID del recurso y la ruta del endpoint"
+    },
+    {
+      "code": "CONFLICT",
+      "httpStatus": 409,
+      "category": "Client Error",
+      "description": "Conflicto con el estado actual del recurso",
+      "possibleCauses": [
+        "Recurso con mismo identificador ya existe",
+        "Violación de constraint único",
+        "Estado del recurso no permite la operación"
+      ],
+      "recommendedAction": "Verificar unicidad de datos o estado del recurso"
+    },
+    {
+      "code": "UNPROCESSABLE_ENTITY",
+      "httpStatus": 422,
+      "category": "Client Error",
+      "description": "La solicitud es sintácticamente correcta pero semánticamente inválida",
+      "possibleCauses": [
+        "Regla de negocio no cumplida",
+        "Dependencias no satisfechas",
+        "Estado inválido para la operación"
+      ],
+      "recommendedAction": "Revisar reglas de negocio aplicables"
+    },
+    {
+      "code": "INTERNAL_ERROR",
+      "httpStatus": 500,
+      "category": "Server Error",
+      "description": "Error interno del servidor no esperado",
+      "possibleCauses": [
+        "Error de conexión a base de datos",
+        "Error de configuración",
+        "Excepción no controlada"
+      ],
+      "recommendedAction": "Reintentar la operación, si persiste contactar soporte técnico"
+    },
+    {
+      "code": "BAD_GATEWAY",
+      "httpStatus": 502,
+      "category": "Server Error",
+      "description": "Error en servicio upstream",
+      "possibleCauses": [
+        "Servicio dependiente no disponible",
+        "Respuesta inválida de servicio externo"
+      ],
+      "recommendedAction": "Reintentar después de unos segundos"
+    },
+    {
+      "code": "SERVICE_UNAVAILABLE",
+      "httpStatus": 503,
+      "category": "Server Error",
+      "description": "Servicio temporalmente no disponible",
+      "possibleCauses": [
+        "Mantenimiento programado",
+        "Sobrecarga del sistema",
+        "Falla de dependencia crítica"
+      ],
+      "recommendedAction": "Reintentar con backoff exponencial"
+    },
+    {
+      "code": "GATEWAY_TIMEOUT",
+      "httpStatus": 504,
+      "category": "Server Error",
+      "description": "Timeout esperando respuesta de servicio upstream",
+      "possibleCauses": [
+        "Servicio dependiente lento",
+        "Problemas de red"
+      ],
+      "recommendedAction": "Reintentar la operación"
+    }
+  ],
+  "responseStructure": {
+    "envelope": "ApiResponseEnvelope<T>",
+    "description": "Estructura obligatoria para todas las respuestas",
+    "fields": {
+      "data": {
+        "type": "T | null",
+        "description": "Payload de respuesta (null cuando hay error)"
+      },
+      "meta": {
+        "type": "Meta",
+        "fields": {
+          "version": "Versión de la API (ej: '1.0')",
+          "correlationId": "UUID para trazabilidad entre servicios"
+        }
+      },
+      "error": {
+        "type": "ErrorResponse | null",
+        "description": "Detalles del error (null cuando es exitoso)",
+        "fields": {
+          "errorCode": "Código del catálogo de errores",
+          "message": "Mensaje descriptivo para el cliente",
+          "correlationId": "UUID de correlación",
+          "timestamp": "Fecha/hora del error (ISO 8601)"
+        }
+      }
+    }
+  },
+  "usage": {
+    "springBoot": {
+      "exceptionHandler": "@ControllerAdvice + @ExceptionHandler",
+      "example": "Ver docs/OPENAPI_SPEC.md sección GlobalExceptionHandler"
+    },
+    "header": {
+      "name": "X-Correlation-Id",
+      "description": "Incluir en todas las peticiones para trazabilidad"
+    }
+  }
+}

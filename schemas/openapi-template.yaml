@@ -1,0 +1,399 @@
+# ============================================================
+# PLANTILLA OpenAPI 3.0 - Microservicios
+# ============================================================
+# Instrucciones:
+# 1. Copiar este archivo al proyecto destino
+# 2. Renombrar a openapi.yaml o usar springdoc para generación automática
+# 3. Reemplazar {servicio}, {dominio}, {Entidad} con valores reales
+# 4. Agregar endpoints específicos del servicio
+# ============================================================
+
+openapi: 3.0.3
+info:
+  title: "{Servicio} API"
+  description: |
+    API REST para {descripción del servicio}.
+
+    ## Estructura de Respuestas
+    Todas las respuestas usan `ApiResponseEnvelope`:
+    - `data`: Payload de datos (null en error)
+    - `meta`: Metadatos (versión, correlationId)
+    - `error`: Detalles del error (null en éxito)
+
+    ## Trazabilidad
+    Incluir header `X-Correlation-Id` en todas las peticiones.
+  version: 1.0.0
+  contact:
+    name: Equipo de Desarrollo
+    email: desarrollo@empresa.com
+
+servers:
+  - url: http://localhost:8080
+    description: Desarrollo
+  - url: https://api.empresa.com
+    description: Producción
+
+tags:
+  - name: "{Dominio}"
+    description: "Operaciones de {dominio}"
+
+# ============================================================
+# PATHS - Endpoints del servicio
+# ============================================================
+paths:
+  # ----- GET Lista -----
+  /api/v1/{dominio}:
+    get:
+      tags:
+        - "{Dominio}"
+      summary: "Listar {entidades}"
+      description: "Retorna lista paginada de {entidades}"
+      operationId: "list{Entidades}"
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Lista de {entidades}
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/{Entidad}PageEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    # ----- POST Crear -----
+    post:
+      tags:
+        - "{Dominio}"
+      summary: "Crear {entidad}"
+      description: "Crea una nueva {entidad}"
+      operationId: "create{Entidad}"
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/{Entidad}CreateRequest'
+      responses:
+        '201':
+          description: "{Entidad} creada"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/{Entidad}ResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # ----- GET/PUT/DELETE por ID -----
+  /api/v1/{dominio}/{id}:
+    get:
+      tags:
+        - "{Dominio}"
+      summary: "Obtener {entidad}"
+      description: "Retorna una {entidad} por su ID"
+      operationId: "get{Entidad}"
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: "{Entidad} encontrada"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/{Entidad}ResponseEnvelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      tags:
+        - "{Dominio}"
+      summary: "Actualizar {entidad}"
+      description: "Actualiza una {entidad} existente"
+      operationId: "update{Entidad}"
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/{Entidad}UpdateRequest'
+      responses:
+        '200':
+          description: "{Entidad} actualizada"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/{Entidad}ResponseEnvelope'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - "{Dominio}"
+      summary: "Eliminar {entidad}"
+      description: "Elimina una {entidad} por su ID"
+      operationId: "delete{Entidad}"
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: "{Entidad} eliminada"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+# ============================================================
+# COMPONENTS - Reutilizables
+# ============================================================
+components:
+  # ----- Parámetros comunes -----
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: UUID para trazabilidad
+      schema:
+        type: string
+        format: uuid
+      example: "550e8400-e29b-41d4-a716-446655440000"
+
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Identificador único del recurso
+      schema:
+        type: string
+      example: "123"
+
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Número de página (0-indexed)
+      schema:
+        type: integer
+        default: 0
+        minimum: 0
+
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Elementos por página
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+
+  # ----- Respuestas reutilizables -----
+  responses:
+    ValidationError:
+      description: Error de validación
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            data: null
+            meta: { version: "1.0", correlationId: "uuid" }
+            error: { errorCode: "VALIDATION_ERROR", message: "Campo requerido", correlationId: "uuid", timestamp: "2024-01-15T10:30:00Z" }
+
+    Unauthorized:
+      description: No autorizado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            data: null
+            meta: { version: "1.0", correlationId: "uuid" }
+            error: { errorCode: "TOKEN_INVALID", message: "Token inválido", correlationId: "uuid", timestamp: "2024-01-15T10:30:00Z" }
+
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            data: null
+            meta: { version: "1.0", correlationId: "uuid" }
+            error: { errorCode: "NOT_FOUND", message: "Recurso no encontrado", correlationId: "uuid", timestamp: "2024-01-15T10:30:00Z" }
+
+    Conflict:
+      description: Conflicto con estado actual
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            data: null
+            meta: { version: "1.0", correlationId: "uuid" }
+            error: { errorCode: "CONFLICT", message: "El recurso ya existe", correlationId: "uuid", timestamp: "2024-01-15T10:30:00Z" }
+
+    InternalServerError:
+      description: Error interno
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+          example:
+            data: null
+            meta: { version: "1.0", correlationId: "uuid" }
+            error: { errorCode: "INTERNAL_ERROR", message: "Error interno", correlationId: "uuid", timestamp: "2024-01-15T10:30:00Z" }
+
+  # ----- Schemas -----
+  schemas:
+    # === Schemas Base (obligatorios) ===
+    Meta:
+      type: object
+      properties:
+        version:
+          type: string
+          example: "1.0"
+        correlationId:
+          type: string
+          format: uuid
+
+    ErrorResponse:
+      type: object
+      required: [errorCode, message, timestamp]
+      properties:
+        errorCode:
+          type: string
+          enum: [VALIDATION_ERROR, AUTHENTICATION_FAILED, TOKEN_INVALID, TOKEN_EXPIRED, FORBIDDEN, NOT_FOUND, CONFLICT, INTERNAL_ERROR]
+        message:
+          type: string
+        correlationId:
+          type: string
+          format: uuid
+        timestamp:
+          type: string
+          format: date-time
+
+    ErrorEnvelope:
+      type: object
+      properties:
+        data:
+          nullable: true
+        meta:
+          $ref: '#/components/schemas/Meta'
+        error:
+          $ref: '#/components/schemas/ErrorResponse'
+
+    # === Schemas de Entidad (reemplazar) ===
+    "{Entidad}CreateRequest":
+      type: object
+      required:
+        - nombre
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Nombre del recurso
+          example: "Ejemplo"
+
+    "{Entidad}UpdateRequest":
+      type: object
+      properties:
+        nombre:
+          type: string
+          maxLength: 100
+          description: Nombre actualizado
+          example: "Ejemplo Actualizado"
+
+    "{Entidad}Response":
+      type: object
+      properties:
+        id:
+          type: string
+          example: "123"
+        nombre:
+          type: string
+          example: "Ejemplo"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    "{Entidad}ResponseEnvelope":
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/{Entidad}Response'
+        meta:
+          $ref: '#/components/schemas/Meta'
+        error:
+          $ref: '#/components/schemas/ErrorResponse'
+          nullable: true
+
+    "{Entidad}PageEnvelope":
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/{Entidad}Response'
+            page:
+              type: integer
+            size:
+              type: integer
+            totalElements:
+              type: integer
+              format: int64
+            totalPages:
+              type: integer
+        meta:
+          $ref: '#/components/schemas/Meta'
+        error:
+          $ref: '#/components/schemas/ErrorResponse'
+          nullable: true
+
+  # ----- Seguridad -----
+  securitySchemes:
+    bearer-jwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT del endpoint /auth/login
+
+security:
+  - bearer-jwt: []

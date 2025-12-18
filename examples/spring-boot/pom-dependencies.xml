@@ -1,0 +1,51 @@
+<!-- ============================================================
+     Dependencias para OpenAPI/Swagger en Spring Boot 3.x
+     ============================================================
+     Instrucciones:
+     1. Agregar estas dependencias al pom.xml del proyecto
+     2. Las versiones son compatibles con Spring Boot 3.2+
+     ============================================================ -->
+
+<dependencies>
+    <!-- SpringDoc OpenAPI - Swagger UI -->
+    <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>2.3.0</version>
+    </dependency>
+
+    <!-- Validación (para @NotBlank, @Email, etc.) -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+</dependencies>
+
+<!-- ============================================================
+     Propiedades de configuración (application.yml)
+     ============================================================ -->
+
+<!--
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    doc-expansion: none
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+-->
+
+<!-- ============================================================
+     URLs disponibles después de iniciar la aplicación:
+     ============================================================
+
+     Swagger UI:        http://localhost:8080/swagger-ui.html
+     OpenAPI JSON:      http://localhost:8080/v3/api-docs
+     OpenAPI YAML:      http://localhost:8080/v3/api-docs.yaml
+
+     ============================================================ -->

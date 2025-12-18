@@ -1,0 +1,261 @@
+{
+  "info": {
+    "_comment": "PLANTILLA - Reemplazar {Servicio}, {dominio}, {Entidad} con valores reales",
+    "name": "{Servicio} API",
+    "description": "Colección de endpoints para el microservicio {Servicio}.\n\nInstrucciones:\n1. Importar en Postman\n2. Configurar variable baseUrl\n3. Ejecutar Login para obtener token\n4. Las demás requests usarán el token automáticamente",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Endpoints de autenticación",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data) {",
+                  "        pm.collectionVariables.set('accessToken', jsonData.data.accessToken);",
+                  "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+                  "        console.log('Tokens guardados exitosamente');",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "refresh"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data) {",
+                  "        pm.collectionVariables.set('accessToken', jsonData.data.accessToken);",
+                  "        pm.collectionVariables.set('refreshToken', jsonData.data.refreshToken);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "{Dominio}",
+      "description": "CRUD de {entidades} - Reemplazar {dominio} con el recurso real",
+      "item": [
+        {
+          "name": "Listar {entidades}",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{dominio}?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "{dominio}"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "10" }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Lista exitosa",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"data\": {\n    \"content\": [\n      { \"id\": \"1\", \"name\": \"Item 1\" },\n      { \"id\": \"2\", \"name\": \"Item 2\" }\n    ],\n    \"page\": 0,\n    \"size\": 10,\n    \"totalElements\": 2,\n    \"totalPages\": 1\n  },\n  \"meta\": { \"version\": \"1.0\", \"correlationId\": \"...\" },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Obtener {entidad} por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{dominio}/123",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "{dominio}", "123"]
+            }
+          },
+          "response": [
+            {
+              "name": "Encontrado",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"data\": { \"id\": \"123\", \"name\": \"Item\" },\n  \"meta\": { \"version\": \"1.0\", \"correlationId\": \"...\" },\n  \"error\": null\n}"
+            },
+            {
+              "name": "No encontrado",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"data\": null,\n  \"meta\": { \"version\": \"1.0\", \"correlationId\": \"...\" },\n  \"error\": { \"errorCode\": \"NOT_FOUND\", \"message\": \"Recurso no encontrado\" }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear {entidad}",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nuevo Item\",\n  \"description\": \"Descripción del item\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{dominio}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "{dominio}"]
+            }
+          },
+          "response": [
+            {
+              "name": "Creado",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"data\": { \"id\": \"456\", \"name\": \"Nuevo Item\", \"createdAt\": \"...\" },\n  \"meta\": { \"version\": \"1.0\", \"correlationId\": \"...\" },\n  \"error\": null\n}"
+            },
+            {
+              "name": "Error validación",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"data\": null,\n  \"meta\": { \"version\": \"1.0\", \"correlationId\": \"...\" },\n  \"error\": { \"errorCode\": \"VALIDATION_ERROR\", \"message\": \"name es requerido\" }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar {entidad}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Item Actualizado\",\n  \"description\": \"Nueva descripción\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{dominio}/123",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "{dominio}", "123"]
+            }
+          },
+          "response": [
+            {
+              "name": "Actualizado",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"data\": { \"id\": \"123\", \"name\": \"Item Actualizado\", \"updatedAt\": \"...\" },\n  \"meta\": { \"version\": \"1.0\", \"correlationId\": \"...\" },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar {entidad}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "X-Correlation-Id", "value": "{{$guid}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/{dominio}/123",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "{dominio}", "123"]
+            }
+          },
+          "response": [
+            {
+              "name": "Eliminado",
+              "status": "No Content",
+              "code": 204,
+              "body": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
